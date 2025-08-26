@@ -1,5 +1,5 @@
 import { useState, useMemo } from "react";
-import FourWayToggle from "../FourWayToggle";
+import GameLevelToggle from "./GameLevelToggle";
 import Board from "../Board/Board";
 import Toggle from "../Toggle";
 import ScoreBoard from "./ScoreBoard";
@@ -46,12 +46,21 @@ export default function Game() {
       <ScoreBoard score1={score1} score2={score2} draw={draw} />
 
       <div className="view-order">
-        <Toggle checked={playAgainstComputer} onChange={togglePlayMode} off="" on="Jogar com Bot" />
+        <Toggle checked={playAgainstComputer} onChange={togglePlayMode} off="Jogar: com amigo" on="com Bot" />
       </div>
 
       {playAgainstComputer && (
         <div className="level-toggle">
-          <FourWayToggle labels={["Fácil", "Ok", "Brabo", "Gênio"]} option={gameLevel} setOption={setGameLevel} />
+          <GameLevelToggle
+            labels={[
+              { value: "facil", label: "Fácil", color: "#4caf50", icon: "🌱" },
+              { value: "ok", label: "Ok", color: "#ffeb3b", icon: "⭐" },
+              { value: "brabo", label: "Brabo", color: "#ff9800", icon: "🔥" },
+              { value: "genio", label: "Gênio", color: "#9c27b0", icon: "🧠" },
+            ]}
+            option={gameLevel}
+            setOption={setGameLevel}
+          />
         </div>
       )}
 
