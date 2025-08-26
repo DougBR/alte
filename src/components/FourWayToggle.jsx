@@ -1,4 +1,5 @@
 import { ToggleButtonGroup, ToggleButton } from "@mui/material";
+import { LEVELS } from "../../core/computer";
 import "./Toggle.css";
 
 export default function FourWayToggle({ labels, option, setOption }) {
@@ -10,10 +11,9 @@ export default function FourWayToggle({ labels, option, setOption }) {
   return (
     <div className="multi-toggle">
       <ToggleButtonGroup color="primary" value={option} exclusive onChange={handleChange}>
-        <ToggleButton value="low">{labels[0]}</ToggleButton>
-        <ToggleButton value="middle">{labels[1]}</ToggleButton>
-        <ToggleButton value="high">{labels[2]}</ToggleButton>
-        <ToggleButton value="super">{labels[3]}</ToggleButton>
+        {[0, 1, 2, 3].map((level) => (
+          <ToggleButton value={LEVELS[level]}>{labels[level]}</ToggleButton>
+        ))}
       </ToggleButtonGroup>
     </div>
   );

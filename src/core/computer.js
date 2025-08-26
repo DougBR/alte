@@ -1,5 +1,7 @@
 import { OSYMBOL, XSYMBOL, calculateWinner } from "../core/boardHelpers";
 
+export const LEVELS = ["low", "middle", "high", "super"];
+
 export const calculateComputerMove = (emptySquares, board, gameLevel) => {
   const lines = [
     [0, 1, 2],
@@ -12,11 +14,11 @@ export const calculateComputerMove = (emptySquares, board, gameLevel) => {
     [2, 4, 6],
   ];
 
-  if (gameLevel === "low") {
+  if (gameLevel === LEVELS[0]) {
     return randomChoice(emptySquares);
   }
 
-  if (gameLevel === "super") {
+  if (gameLevel === LEVELS[3]) {
     return aiMove(board, XSYMBOL);
   }
 
@@ -33,7 +35,7 @@ export const calculateComputerMove = (emptySquares, board, gameLevel) => {
 
   const enemyCorners = [0, 2, 6, 8].filter((i) => board[i] === OSYMBOL);
   if (
-    gameLevel === "high" &&
+    gameLevel === LEVELS[2] &&
     enemyCorners.length === 2 &&
     (board[0] === board[8] || board[2] === board[6]) &&
     sides.length > 0
@@ -68,28 +70,34 @@ const aiMove = (board, player) => {
   return move;
 };
 
-const minimax = (board, player) => (player === XSYMBOL ? maxValue(board) : minValue(board));
+const minimax = (board, player) =>
+  player === XSYMBOL ? maxValue(board, -Infinity, Infinity) : minValue(board, -Infinity, Infinity);
 
-const maxValue = (board) => {
+const maxValue = (board, alpha, beta) => {
   if (isTerminal(board)) return [utility(board), null];
 
   let bestValue = -Infinity,
     bestMove = null;
   for (const action of actions(board)) {
-    const [value] = minValue(result(board, action, XSYMBOL));
+    const [value] = minValue(result(board, action, XSYMBOL), alpha, beta);
     if (value > bestValue) [bestValue, bestMove] = [value, action];
+
+    alpha = Math.max(alpha, value);
+    if (value >= beta) break;
   }
   return [bestValue, bestMove];
 };
 
-const minValue = (board) => {
+const minValue = (board, alpha, beta) => {
   if (isTerminal(board)) return [utility(board), null];
 
   let bestValue = Infinity,
     bestMove = null;
   for (const action of actions(board)) {
-    const [value] = maxValue(result(board, action, OSYMBOL));
+    const [value] = maxValue(result(board, action, OSYMBOL), alpha, beta);
     if (value < bestValue) [bestValue, bestMove] = [value, action];
+    beta = Math.min(beta, value);
+    if (value <= alpha) break;
   }
   return [bestValue, bestMove];
 };

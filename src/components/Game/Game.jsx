@@ -5,12 +5,13 @@ import Toggle from "../Toggle";
 import ScoreBoard from "./ScoreBoard";
 import MovesList from "./MovesList";
 import "./Game.css";
+import { LEVELS } from "../../core/computer";
 
 export default function Game() {
   const [history, setHistory] = useState([Array(9).fill(null)]);
   const [currentMove, setCurrentMove] = useState(0);
   const [playAgainstComputer, setPlayAgainstComputer] = useState(false);
-  const [gameLevel, setGameLevel] = useState("middle");
+  const [gameLevel, setGameLevel] = useState(LEVELS[1]);
   const [score1, setScore1] = useState(0);
   const [score2, setScore2] = useState(0);
   const [draw, setDraw] = useState(0);
@@ -53,10 +54,10 @@ export default function Game() {
         <div className="level-toggle">
           <GameLevelToggle
             labels={[
-              { value: "facil", label: "Fácil", color: "#4caf50", icon: "🌱" },
-              { value: "ok", label: "Ok", color: "#ffeb3b", icon: "⭐" },
-              { value: "brabo", label: "Brabo", color: "#ff9800", icon: "🔥" },
-              { value: "genio", label: "Gênio", color: "#9c27b0", icon: "🧠" },
+              { value: LEVELS[0], label: "Fácil", color: "#4caf50", icon: "🌱" },
+              { value: LEVELS[1], label: "Ok", color: "#ffeb3b", icon: "⭐" },
+              { value: LEVELS[2], label: "Brabo", color: "#ff9800", icon: "🔥" },
+              { value: LEVELS[3], label: "Gênio", color: "#9c27b0", icon: "🧠" },
             ]}
             option={gameLevel}
             setOption={setGameLevel}
