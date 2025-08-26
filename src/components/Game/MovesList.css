@@ -1,0 +1,11 @@
+.move-list {
+  display: flex;
+  justify-content: flex-start;
+  width: 100%;
+}
+
+.move-button {
+  justify-content: flex-start !important;
+  width: 100%;
+  padding-left: 8px;
+}

@@ -1,4 +1,5 @@
 import { Stack, Typography, Switch } from "@mui/material";
+import "./Toggle.css";
 
 export default function Toggle({ checked, onChange, off, on }) {
   return (

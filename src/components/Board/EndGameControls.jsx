@@ -1,4 +1,5 @@
 import { Button, Box } from "@mui/material";
+import "./EndGameControls.css";
 
 export default function EndGameControls({ endGame, onNewGame }) {
   return (

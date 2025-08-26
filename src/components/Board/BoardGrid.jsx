@@ -1,4 +1,5 @@
 import Square from "../Square";
+import "./Board.css";
 
 export default function BoardGrid({ squares, winnerLine, onSquareClick }) {
   return (

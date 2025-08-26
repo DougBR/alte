@@ -4,6 +4,7 @@ import Board from "../Board/Board";
 import Toggle from "../Toggle";
 import ScoreBoard from "./ScoreBoard";
 import MovesList from "./MovesList";
+import "./Game.css";
 
 export default function Game() {
   const [history, setHistory] = useState([Array(9).fill(null)]);
@@ -50,11 +51,7 @@ export default function Game() {
 
       {playAgainstComputer && (
         <div className="level-toggle">
-          <FourWayToggle
-            labels={["Fácil", "Normal", "Difícil", "Impossível"]}
-            option={gameLevel}
-            setOption={setGameLevel}
-          />
+          <FourWayToggle labels={["Fácil", "Ok", "Brabo", "Gênio"]} option={gameLevel} setOption={setGameLevel} />
         </div>
       )}
 

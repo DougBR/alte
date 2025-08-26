@@ -1,4 +1,5 @@
 import { Box, Typography } from "@mui/material";
+import "./ScoreBoard.css";
 
 export default function ScoreBoard({ score1, score2, draw }) {
   return (

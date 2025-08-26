@@ -1,4 +1,5 @@
 import { Button } from "@mui/material";
+import "./MovesList.css";
 
 export default function MovesList({ history, currentMove, jumpTo }) {
   return (
