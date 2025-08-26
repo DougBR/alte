@@ -11,7 +11,7 @@ export default function Game() {
   const [history, setHistory] = useState([Array(9).fill(null)]);
   const [currentMove, setCurrentMove] = useState(0);
   const [playAgainstComputer, setPlayAgainstComputer] = useState(false);
-  const [gameLevel, setGameLevel] = useState(LEVELS[1]);
+  const [gameLevel, setGameLevel] = useState(LEVELS[0]);
   const [score1, setScore1] = useState(0);
   const [score2, setScore2] = useState(0);
   const [draw, setDraw] = useState(0);
