@@ -14,12 +14,6 @@
   width: 68px;
 }
 
-.board-row:after {
-  clear: both;
-  content: "";
-  display: table;
-}
-
 .status {
   margin: 10px 0;
   text-align: center;
