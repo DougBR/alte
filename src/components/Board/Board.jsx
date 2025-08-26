@@ -5,6 +5,7 @@ import EndGameControls from "./EndGameControls";
 import EndGameSnackbar from "./EndGameSnackbar";
 import { calculateComputerMove } from "../../core/computer";
 import { OSYMBOL, XSYMBOL, calculateWinner } from "../../core/boardHelpers";
+import "./Board.css";
 
 export default function Board({
   xIsNext,
