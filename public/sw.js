@@ -1,4 +1,4 @@
-const CACHE_NAME = "velha-v12";
+const CACHE_NAME = "velha-v13";
 const urlsToCache = [
   "/alte/",
   "/alte/index.html",
