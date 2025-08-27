@@ -42,6 +42,11 @@ export default function Game() {
     setCurrentMove(0);
   }
 
+  function changeGameLevel(level) {
+    setGameLevel(level);
+    resetBoard();
+  }
+
   return (
     <div className="game">
       <ScoreBoard score1={score1} score2={score2} draw={draw} />
@@ -60,7 +65,7 @@ export default function Game() {
               { value: LEVELS[3], label: "Gênio", color: "#9c27b0", icon: "🧠" },
             ]}
             option={gameLevel}
-            setOption={setGameLevel}
+            setOption={changeGameLevel}
           />
         </div>
       )}
