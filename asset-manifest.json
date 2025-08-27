@@ -1,13 +1,13 @@
 {
   "files": {
     "main.css": "/alte/static/css/main.5be721a2.css",
-    "main.js": "/alte/static/js/main.c99b06d1.js",
+    "main.js": "/alte/static/js/main.9f33cf23.js",
     "index.html": "/alte/index.html",
     "main.5be721a2.css.map": "/alte/static/css/main.5be721a2.css.map",
-    "main.c99b06d1.js.map": "/alte/static/js/main.c99b06d1.js.map"
+    "main.9f33cf23.js.map": "/alte/static/js/main.9f33cf23.js.map"
   },
   "entrypoints": [
     "static/css/main.5be721a2.css",
-    "static/js/main.c99b06d1.js"
+    "static/js/main.9f33cf23.js"
   ]
 }
