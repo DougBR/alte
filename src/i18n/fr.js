@@ -59,6 +59,8 @@ export default {
   accountGone: "Ton profil n'existe plus sur le serveur", accountGoneHint: "Crées-en un autre pour revenir au classement.",
   "error.offline": "Serveur injoignable. Réessaie.", "error.no-server": "Le serveur n'est pas encore disponible.",
   "error.name-taken": "Ce pseudo est déjà pris.", "error.invalid-name": "Utilise de 2 à 16 lettres ou chiffres.",
+  "error.offensive-name": "Ce pseudo n'est pas autorisé. Choisis-en un autre.",
+  offensiveSeen: "Tu as vu un pseudo offensant ?", report: "Signale-le", privacy: "Politique de confidentialité",
   "error.too-many-requests": "Doucement ! Réessaie dans un instant.", "error.unauthorized": "Code non reconnu.",
   "error.room-not-found": "Salle introuvable. Vérifie le code.", "error.room-full": "Cette salle est déjà pleine.",
   "error.other": "Une erreur s'est produite. Réessaie.",

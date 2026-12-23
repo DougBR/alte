@@ -59,6 +59,8 @@ export default {
   accountGone: "Your profile no longer exists on the server", accountGoneHint: "Create another to get back in the ranking.",
   "error.offline": "Can't reach the server. Try again.", "error.no-server": "The server isn't available yet.",
   "error.name-taken": "That nickname is taken.", "error.invalid-name": "Use 2 to 16 letters or numbers.",
+  "error.offensive-name": "That nickname isn't allowed. Choose another.",
+  offensiveSeen: "Seen an offensive nickname?", report: "Report it", privacy: "Privacy policy",
   "error.too-many-requests": "Slow down! Try again in a moment.", "error.unauthorized": "Code not recognized.",
   "error.room-not-found": "Room not found. Check the code.", "error.room-full": "That room is already full.",
   "error.other": "Something went wrong. Try again.",

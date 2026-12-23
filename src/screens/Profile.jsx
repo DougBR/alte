@@ -3,7 +3,7 @@ import Choice from "../components/Choice.jsx";
 import ProfileForm from "../components/ProfileForm.jsx";
 import { SignUp } from "../components/ServerGate.jsx";
 import { LANGUAGES, t } from "../i18n/index.js";
-import { ApiError, errorMessage, hasServer } from "../lib/api.js";
+import { ApiError, PRIVACY_URL, errorMessage, hasServer } from "../lib/api.js";
 import { copy } from "../lib/native.js";
 import { account, deleteAccount, games, ratingOf, restore, updateProfile } from "../lib/player.js";
 import { ACHIEVEMENTS, tierOf } from "../lib/progress.js";
@@ -153,6 +153,7 @@ export default function Profile() {
           </section>
         </>
       )}
+      <p className="hint"><a href={PRIVACY_URL} target="_blank" rel="noreferrer">{t("privacy")}</a></p>
     </div>
   );
 }

@@ -60,6 +60,8 @@ export default {
   accountGone: "لم يعد ملفك موجودًا على الخادم", accountGoneHint: "أنشئ ملفًا آخر للعودة إلى الترتيب.",
   "error.offline": "لا يوجد اتصال بالخادم. حاول مجددًا.", "error.no-server": "الخادم غير متاح بعد.",
   "error.name-taken": "هذا الاسم مستخدم بالفعل.", "error.invalid-name": "استخدم من 2 إلى 16 حرفًا أو رقمًا.",
+  "error.offensive-name": "هذا الاسم غير مسموح به. اختر اسمًا آخر.",
+  offensiveSeen: "هل رأيت اسمًا مسيئًا؟", report: "أبلغ عنه", privacy: "سياسة الخصوصية",
   "error.too-many-requests": "على مهلك! حاول بعد قليل.", "error.unauthorized": "الرمز غير معروف.",
   "error.room-not-found": "لم يُعثر على الغرفة. تحقق من الرمز.", "error.room-full": "هذه الغرفة ممتلئة.",
   "error.other": "حدث خطأ ما. حاول مجددًا.",

@@ -1,6 +1,7 @@
 import { AVATARS, cleanName, isValidName } from "../../shared/players.js";
 import { submitBotGames } from "./botGames.js";
 import { createMatches } from "./matches.js";
+import { isOffensive } from "./nicknames.js";
 
 const BODY_LIMIT = 64 * 1024;
 const GAMES_PER_REQUEST = 50;
@@ -58,6 +59,7 @@ async function readJson(request) {
 function readProfile(body) {
   const name = cleanName(body.name);
   if (!isValidName(name)) throw new HttpError(422, "invalid-name");
+  if (isOffensive(name)) throw new HttpError(422, "offensive-name");
   if (!AVATARS.includes(body.avatar)) throw new HttpError(422, "invalid-avatar");
   return { name, avatar: body.avatar };
 }

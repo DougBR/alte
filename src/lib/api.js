@@ -6,6 +6,9 @@ const TIMEOUT_MS = 10_000;
 export const hasServer = Boolean(BASE);
 export const socketUrl = `${BASE.replace(/^http/, "ws")}/ws`;
 
+export const CONTACT_EMAIL = "formosom2d@gmail.com";
+export const PRIVACY_URL = "https://dougbr.github.io/alte/privacy.html";
+
 export class ApiError extends Error {
   constructor(code, status) {
     super(code);
@@ -33,6 +36,6 @@ export async function call(method, path, { token, body } = {}) {
 }
 
 const MESSAGES = [
-  "offline", "no-server", "name-taken", "invalid-name", "too-many-requests", "unauthorized", "room-not-found", "room-full",
+  "offline", "no-server", "name-taken", "invalid-name", "offensive-name", "too-many-requests", "unauthorized", "room-not-found", "room-full",
 ];
 export const errorMessage = (error) => t(`error.${MESSAGES.includes(error.code) ? error.code : "other"}`);
