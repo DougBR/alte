@@ -1,0 +1,14 @@
+import { StrictMode } from "react";
+import { createRoot } from "react-dom/client";
+import "@fontsource-variable/onest";
+import "@fontsource-variable/unbounded";
+import "./styles.css";
+import App from "./App.jsx";
+import { startNative } from "./lib/native.js";
+
+startNative();
+createRoot(document.getElementById("root")).render(
+  <StrictMode>
+    <App />
+  </StrictMode>
+);
