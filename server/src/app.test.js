@@ -62,6 +62,12 @@ describe("players", () => {
     expect((await call("POST", "/api/players", body(""))).status).toBe(422);
   });
 
+  it("takes names in any script", async () => {
+    for (const name of ["प्रिया", "राहुल शर्मा", "小明", "محمد", "Çağla"]) expect((await signUp(name)).player.name).toBe(name);
+    const { status } = await call("POST", "/api/players", { body: { name: "Z\u0335\u0336\u0337a", avatar: "🦜" } });
+    expect(status).toBe(422);
+  });
+
   it("never exposes tokens", async () => {
     const { token } = await signUp("Ana");
     await call("POST", "/api/games", { token, body: { games: [botGame("low")] } });

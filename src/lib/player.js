@@ -1,4 +1,5 @@
 import { BOT_RATING, START_RATING, ratingChange } from "../../shared/rating.js";
+import { t } from "../i18n/index.js";
 import { ApiError, call, hasServer } from "./api.js";
 import { newlyEarned, statsOf, tierOf } from "./progress.js";
 import { createStored } from "./storage.js";
@@ -40,12 +41,12 @@ export function recordGame(game) {
 }
 
 function celebrate(before, ratingBefore) {
-  for (const { icon, name } of newlyEarned(before, games.get())) {
-    toast({ icon, title: `Conquista: ${name}`, tone: "gold", sound: "achievement" });
+  for (const { icon, id } of newlyEarned(before, games.get())) {
+    toast({ icon, title: t("newAchievement", { name: t(`achievement.${id}`) }), tone: "gold", sound: "achievement" });
   }
   const tier = tierOf(currentRating());
   if (tier.from > tierOf(ratingBefore).from) {
-    toast({ icon: tier.icon, title: `Você subiu para ${tier.name}!`, tone: "gold", sound: "achievement" });
+    toast({ icon: tier.icon, title: t("newTier", { name: t(`tier.${tier.id}`) }), tone: "gold", sound: "achievement" });
   }
 }
 
@@ -119,5 +120,5 @@ export async function deleteAccount() {
 
 function forgetAccount() {
   account.set(null);
-  toast({ icon: "🔑", title: "Seu perfil não existe mais no servidor", text: "Crie outro para voltar ao ranking.", tone: "bad" });
+  toast({ icon: "🔑", title: t("accountGone"), text: t("accountGoneHint"), tone: "bad" });
 }

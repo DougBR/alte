@@ -4,6 +4,7 @@ export const settings = createStored("velha:settings", {
   sound: true,
   haptics: true,
   theme: "auto",
+  language: "auto",
   variant: "classic",
   level: "low",
 });

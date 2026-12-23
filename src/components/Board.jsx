@@ -1,5 +1,5 @@
 import { fadingCell } from "../../shared/rules.js";
-import { PIECE_NAMES } from "../lib/messages.js";
+import { t } from "../i18n/index.js";
 
 const TILE = 92;
 const STEP = 104;
@@ -51,12 +51,16 @@ export default function Board({ game, onPlay, className = "" }) {
         })}
       </svg>
       {onPlay && (
-        <div className="cells" role="group" aria-label="Tabuleiro">
+        <div className="cells" role="group" aria-label={t("board")}>
           {game.squares.map((symbol, cell) => (
             <button
               key={cell}
               type="button"
-              aria-label={`Linha ${Math.floor(cell / 3) + 1}, coluna ${(cell % 3) + 1}: ${symbol ? PIECE_NAMES[symbol] : "vazia"}`}
+              aria-label={t("cell", {
+                row: Math.floor(cell / 3) + 1,
+                column: (cell % 3) + 1,
+                content: t(symbol ? `piece.${symbol}` : "empty"),
+              })}
               aria-disabled={Boolean(symbol) || game.over}
               onClick={() => onPlay(cell)}
               onKeyDown={(event) => moveFocus(event, cell)}

@@ -4,7 +4,8 @@ import { BOT_AVATAR } from "../../shared/players.js";
 import { O, X, other, play, replay, resultFor } from "../../shared/rules.js";
 import { PieceIcon } from "../components/Board.jsx";
 import Match from "../components/Match.jsx";
-import { LEVEL_NAMES, PIECE_NAMES, endMessage } from "../lib/messages.js";
+import { t } from "../i18n/index.js";
+import { botName, endMessage } from "../lib/messages.js";
 import { account, games, recordGame } from "../lib/player.js";
 import { goHome } from "../lib/route.js";
 import { settings } from "../lib/settings.js";
@@ -56,19 +57,18 @@ export default function DeviceMatch({ kind }) {
       moves,
       result: resultFor(game, HUMAN),
     });
-    if (!game.winner) toast({ icon: "👵", title: "Deu velha!", sound: null });
+    if (!game.winner) toast({ icon: t("drawIcon"), title: t("draw"), sound: null });
   }, [game, id, kind, variant, level, againstBot, first, moves]);
 
   const sides = againstBot
     ? {
-        O: { name: me?.name ?? "Você", avatar: me?.avatar ?? <PieceIcon symbol="O" /> },
-        X: { name: `Bot ${LEVEL_NAMES[level]}`, avatar: BOT_AVATAR[level] },
+        O: { name: me?.name ?? t("you"), avatar: me?.avatar ?? <PieceIcon symbol="O" /> },
+        X: { name: botName(level), avatar: BOT_AVATAR[level] },
       }
-    : { O: { name: PIECE_NAMES.O, avatar: <PieceIcon symbol="O" /> }, X: { name: PIECE_NAMES.X, avatar: <PieceIcon symbol="X" /> } };
+    : { O: { name: t("piece.O"), avatar: <PieceIcon symbol="O" /> }, X: { name: t("piece.X"), avatar: <PieceIcon symbol="X" /> } };
 
   let result = null;
-  let status = againstBot ? (botsTurn ? "Bot pensando…" : "Sua vez") : `Vez do ${PIECE_NAMES[game.turn]}`;
-  if (!againstBot && game.turn === O) status = "Vez da Bolinha";
+  let status = againstBot ? t(botsTurn ? "botThinking" : "yourTurn") : t(`turn.${game.turn}`);
   if (game.over) {
     result = !game.winner ? "draw" : againstBot ? resultFor(game, HUMAN) : "friendly";
     status = endMessage(result, id);
@@ -89,14 +89,14 @@ export default function DeviceMatch({ kind }) {
         !againstBot &&
         moves.length > 0 && (
           <button type="button" className="button" onClick={() => setRound({ ...round, moves: moves.slice(0, -1) })}>
-            Desfazer jogada
+            {t("undo")}
           </button>
         )
       }
       endActions={
         <>
-          <button type="button" className="button primary" onClick={() => setRound(newRound(other(first)))}>Revanche</button>
-          <button type="button" className="button" onClick={goHome}>Trocar modo</button>
+          <button type="button" className="button primary" onClick={() => setRound(newRound(other(first)))}>{t("rematch")}</button>
+          <button type="button" className="button" onClick={goHome}>{t("changeMode")}</button>
         </>
       }
     />

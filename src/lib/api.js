@@ -1,3 +1,5 @@
+import { t } from "../i18n/index.js";
+
 const BASE = (import.meta.env.VITE_API_URL ?? "").replace(/\/$/, "");
 const TIMEOUT_MS = 10_000;
 
@@ -30,14 +32,7 @@ export async function call(method, path, { token, body } = {}) {
   return data;
 }
 
-const MESSAGES = {
-  offline: "Sem conexão com o servidor. Tente de novo.",
-  "no-server": "O servidor ainda não está no ar.",
-  "name-taken": "Esse apelido já tem dono.",
-  "invalid-name": "Use de 2 a 16 letras ou números.",
-  "too-many-requests": "Calma! Tente de novo daqui a pouco.",
-  unauthorized: "Código não reconhecido.",
-  "room-not-found": "Sala não encontrada. Confira o código.",
-  "room-full": "Essa sala já está cheia.",
-};
-export const errorMessage = (error) => MESSAGES[error.code] ?? "Algo deu errado. Tente de novo.";
+const MESSAGES = [
+  "offline", "no-server", "name-taken", "invalid-name", "too-many-requests", "unauthorized", "room-not-found", "room-full",
+];
+export const errorMessage = (error) => t(`error.${MESSAGES.includes(error.code) ? error.code : "other"}`);

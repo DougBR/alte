@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { replay } from "../../shared/rules.js";
+import { t } from "../i18n/index.js";
 import { playSound } from "../lib/feedback.js";
 import Board from "./Board.jsx";
 
@@ -33,7 +34,7 @@ export default function Replay({ game: { moves, variant, first } }) {
     <div className="replay">
       <Board game={replay(moves.slice(0, shown), variant, first)} />
       <div className="replay-controls">
-        <button type="button" className="button icon" onClick={toggle} aria-label={playing ? "Pausar" : "Assistir"}>
+        <button type="button" className="button icon" onClick={toggle} aria-label={t(playing ? "pause" : "watch")}>
           {playing ? "⏸" : "▶"}
         </button>
         <input
@@ -42,7 +43,7 @@ export default function Replay({ game: { moves, variant, first } }) {
           max={moves.length}
           value={shown}
           onChange={(event) => jump(Number(event.target.value))}
-          aria-label="Jogada"
+          aria-label={t("move")}
         />
         <output>{shown}/{moves.length}</output>
       </div>

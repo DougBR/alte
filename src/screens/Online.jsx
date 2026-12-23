@@ -1,13 +1,14 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { REACTIONS } from "../../shared/players.js";
-import { replay, resultFor } from "../../shared/rules.js";
+import { VARIANTS, replay, resultFor } from "../../shared/rules.js";
 import { PieceIcon } from "../components/Board.jsx";
 import Choice from "../components/Choice.jsx";
 import Match from "../components/Match.jsx";
 import ServerGate from "../components/ServerGate.jsx";
+import { t } from "../i18n/index.js";
 import { errorMessage } from "../lib/api.js";
 import { playSound } from "../lib/feedback.js";
-import { VARIANT_NAMES, endMessage } from "../lib/messages.js";
+import { endMessage } from "../lib/messages.js";
 import { copy, shareRoom } from "../lib/native.js";
 import { useOnline } from "../lib/online.js";
 import { account, recordGame } from "../lib/player.js";
@@ -15,14 +16,13 @@ import { go, goHome } from "../lib/route.js";
 import { change, settings } from "../lib/settings.js";
 import { toast } from "../lib/toast.js";
 
-const VARIANTS = ["classic", "infinite"].map((value) => ({ value, label: VARIANT_NAMES[value] }));
 const LAST_SECONDS = 5;
 
 export default function Online({ code }) {
   return (
     <ServerGate
-      unavailable="As partidas online ainda não estão no ar. Por enquanto, treine com o bot ou chame alguém para jogar aqui do lado."
-      reason={code ? `Falta só isso para entrar na sala ${code.toUpperCase()}.` : "É como os adversários vão ver você."}
+      unavailable={t("onlineUnavailable")}
+      reason={code ? t("joinReason", { code: code.toUpperCase() }) : t("onlineReason")}
     >
       <Connected invitedTo={code} />
     </ServerGate>
@@ -42,7 +42,7 @@ function Connected({ invitedTo }) {
       playSound("toast");
     } else {
       setOpponentLeft(true);
-      toast({ icon: "👋", title: "Seu adversário saiu" });
+      toast({ icon: "👋", title: t("opponentLeft") });
     }
   });
 
@@ -65,8 +65,8 @@ function Connected({ invitedTo }) {
     return (
       <div className="empty">
         <span aria-hidden="true">📱</span>
-        <p>Você abriu o online em outro lugar, então esta tela parou.</p>
-        <button type="button" className="button primary" onClick={goHome}>Voltar ao início</button>
+        <p>{t("replaced")}</p>
+        <button type="button" className="button primary" onClick={goHome}>{t("backHome")}</button>
       </div>
     );
   }
@@ -74,12 +74,12 @@ function Connected({ invitedTo }) {
     return (
       <div className="empty">
         <span aria-hidden="true">🔑</span>
-        <p>O servidor não reconheceu seu perfil.</p>
-        <button type="button" className="button primary" onClick={() => go("perfil")}>Ver perfil</button>
+        <p>{t("unknownProfile")}</p>
+        <button type="button" className="button primary" onClick={() => go("perfil")}>{t("seeProfile")}</button>
       </div>
     );
   }
-  if (!state) return <Waiting title="Conectando…" />;
+  if (!state) return <Waiting title={t("connecting")} />;
   if (state.type === "match") {
     return <OnlineMatch state={state} send={send} bubble={bubble} opponentLeft={opponentLeft} reconnecting={link !== "open"} onLeave={reset} />;
   }
@@ -88,7 +88,7 @@ function Connected({ invitedTo }) {
     send({ type: "leave" });
     reset();
   };
-  if (state.type === "searching") return <Waiting title="Procurando adversário…" hint="Assim que alguém entrar, começa." onCancel={cancel} />;
+  if (state.type === "searching") return <Waiting title={t("searching")} hint={t("searchingHint")} onCancel={cancel} />;
   if (state.type === "room") return <Room code={state.code} onCancel={cancel} />;
   return <Lobby send={send} />;
 }
@@ -100,7 +100,7 @@ function Waiting({ title, hint, onCancel, children }) {
       <h1>{title}</h1>
       {hint && <p>{hint}</p>}
       {children}
-      {onCancel && <button type="button" className="button" onClick={onCancel}>Cancelar</button>}
+      {onCancel && <button type="button" className="button" onClick={onCancel}>{t("cancel")}</button>}
     </div>
   );
 }
@@ -116,18 +116,24 @@ function Lobby({ send }) {
 
   return (
     <div className="page lobby">
-      <h1>Online</h1>
-      <Choice label="Modo" options={VARIANTS} value={variant} onChange={(value) => change({ variant: value })} />
+      <h1>{t("online")}</h1>
+      <Choice
+        label={t("mode")}
+        options={VARIANTS.map((value) => ({ value, label: t(`variant.${value}`) }))}
+        value={variant}
+        onChange={(value) => change({ variant: value })}
+      />
       <button type="button" className="button primary big" onClick={() => send({ type: "quick", variant })}>
-        Partida rápida <small>contra qualquer um, valendo ranking</small>
+        {t("quickMatch")} <small>{t("quickMatchHint")}</small>
       </button>
       <button type="button" className="button big" onClick={() => send({ type: "create", variant })}>
-        Criar sala <small>chame um amigo, só pela honra</small>
+        {t("createRoom")} <small>{t("createRoomHint")}</small>
       </button>
       <form className="join" onSubmit={join}>
         <label className="field">
-          Código da sala
+          {t("roomCode")}
           <input
+            dir="ltr"
             value={code}
             onChange={(event) => setCode(event.target.value.toUpperCase())}
             maxLength={4}
@@ -136,7 +142,7 @@ function Lobby({ send }) {
             spellCheck="false"
           />
         </label>
-        <button className="button" disabled={code.trim().length !== 4}>Entrar</button>
+        <button className="button" disabled={code.trim().length !== 4}>{t("join")}</button>
       </form>
     </div>
   );
@@ -145,15 +151,15 @@ function Lobby({ send }) {
 function Room({ code, onCancel }) {
   async function invite() {
     const outcome = await shareRoom(code);
-    if (outcome === "copied") toast({ icon: "📋", title: "Convite copiado", tone: "good" });
-    if (outcome === "failed") toast({ icon: "📋", title: `Passe o código ${code} para seu amigo` });
+    if (outcome === "copied") toast({ icon: "📋", title: t("inviteCopied"), tone: "good" });
+    if (outcome === "failed") toast({ icon: "📋", title: t("passCode", { code }) });
   }
   return (
-    <Waiting title="Sala aberta" hint="Mande o código e espere seu amigo entrar." onCancel={onCancel}>
-      <button type="button" className="room-code" onClick={() => copy(code).then((r) => r === "copied" && toast({ icon: "📋", title: "Código copiado", tone: "good" }))} aria-label={`Copiar código ${code}`}>
+    <Waiting title={t("roomOpen")} hint={t("roomHint")} onCancel={onCancel}>
+      <button type="button" className="room-code" onClick={() => copy(code).then((r) => r === "copied" && toast({ icon: "📋", title: t("codeCopied"), tone: "good" }))} aria-label={t("copyRoomCode", { code })}>
         {code}
       </button>
-      <button type="button" className="button primary" onClick={invite}>Convidar</button>
+      <button type="button" className="button primary" onClick={invite}>{t("invite")}</button>
     </Waiting>
   );
 }
@@ -187,10 +193,10 @@ function OnlineMatch({ state, send, bubble, opponentLeft, reconnecting, onLeave 
   }, [id, outcome, variant, opponent, you, first, moves]);
 
   const result = outcome ? resultFor(outcome, you) : null;
-  let status = myTurn ? "Sua vez" : `Vez de ${opponent.name}`;
-  if (reconnecting) status = "Reconectando…";
-  else if (outcome?.reason === "time") status = result === "win" ? "O tempo deles acabou!" : "Acabou seu tempo!";
-  else if (outcome?.reason === "left") status = result === "win" ? "Vitória por W.O.!" : "Você saiu da partida";
+  let status = myTurn ? t("yourTurn") : t("turnOf", { name: opponent.name });
+  if (reconnecting) status = t("reconnecting");
+  else if (outcome?.reason === "time") status = t(result === "win" ? "theirTimeUp" : "yourTimeUp");
+  else if (outcome?.reason === "left") status = t(result === "win" ? "walkover" : "youLeft");
   else if (outcome) status = endMessage(result, id);
 
   function leave() {
@@ -204,11 +210,11 @@ function OnlineMatch({ state, send, bubble, opponentLeft, reconnecting, onLeave 
       game={game}
       moves={moves}
       sides={{
-        [you]: { name: me.name, avatar: me.avatar, note: rated ? me.rating : "você" },
+        [you]: { name: me.name, avatar: me.avatar, note: rated ? me.rating : t("youNote") },
         [them]: {
           name: opponent.name,
           avatar: opponent.avatar,
-          note: state.opponentOnline || outcome ? (rated ? opponent.rating : "amistoso") : "caiu…",
+          note: state.opponentOnline || outcome ? (rated ? opponent.rating : t("friendly")) : t("dropped"),
           bubble,
         },
       }}
@@ -220,13 +226,13 @@ function OnlineMatch({ state, send, bubble, opponentLeft, reconnecting, onLeave 
       timer={!outcome && <TurnTimer key={`${id}-${moves.length}-${state.receivedAt}`} state={state} myTurn={myTurn} />}
       actions={
         <>
-          <div className="reactions" role="group" aria-label="Reações">
+          <div className="reactions" role="group" aria-label={t("reactions")}>
             {REACTIONS.map((emoji) => (
               <button key={emoji} type="button" onClick={() => send({ type: "react", emoji })}>{emoji}</button>
             ))}
           </div>
           <button type="button" className="button quiet" onClick={confirming ? leave : () => setConfirming(true)}>
-            {confirming ? "Sair e perder a partida?" : "Desistir"}
+            {t(confirming ? "confirmResign" : "resign")}
           </button>
         </>
       }
@@ -234,10 +240,10 @@ function OnlineMatch({ state, send, bubble, opponentLeft, reconnecting, onLeave 
         <>
           {!roomIsGone && (
             <button type="button" className="button primary" disabled={askedRematch} onClick={() => send({ type: "rematch" })}>
-              {askedRematch ? "Esperando resposta…" : state.rematch.length ? "Aceitar revanche" : "Revanche"}
+              {t(askedRematch ? "waitingAnswer" : state.rematch.length ? "acceptRematch" : "rematch")}
             </button>
           )}
-          <button type="button" className={`button ${roomIsGone ? "primary" : ""}`} onClick={leave}>Nova partida</button>
+          <button type="button" className={`button ${roomIsGone ? "primary" : ""}`} onClick={leave}>{t("newMatch")}</button>
         </>
       }
     />

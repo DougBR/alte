@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { t } from "../i18n/index.js";
 import { playSound, vibrate } from "../lib/feedback.js";
 import { signed } from "../lib/messages.js";
 import { fadingCell } from "../../shared/rules.js";
@@ -71,14 +72,14 @@ export default function Match({ id, game, moves, sides, score, status, result, d
     <div className="match">
       <div className="sides">
         <Side symbol="O" side={sides.O} score={score.O} active={!result && game.turn === "O"} winner={game.winner === "O"} />
-        <span className="draws"><strong>{score.draw}</strong> velhas</span>
+        <span className="draws"><strong>{score.draw}</strong> {t("draws")}</span>
         <Side symbol="X" side={sides.X} score={score.X} active={!result && game.turn === "X"} winner={game.winner === "X"} />
       </div>
 
       <div className="status" data-result={result ?? undefined} aria-live="polite">
         <h1 key={status}>{status}</h1>
         {result && typeof delta === "number" && (
-          <span className="delta" data-sign={Math.sign(delta)}>{signed(delta)} pontos</span>
+          <span className="delta" data-sign={Math.sign(delta)}>{t("points", { n: signed(delta), count: delta })}</span>
         )}
       </div>
 
@@ -96,12 +97,12 @@ export default function Match({ id, game, moves, sides, score, status, result, d
             {endActions}
             {moves.length > 0 && (
               <button type="button" className="button" onClick={() => setReviewing(isReviewing ? null : id)}>
-                {isReviewing ? "Fechar replay" : "Rever jogadas"}
+                {isReviewing ? t("closeReplay") : t("review")}
               </button>
             )}
           </>
         ) : (
-          actions ?? (fadingCell(game) !== null && <p className="hint">A peça apagada some na próxima jogada.</p>)
+          actions ?? (fadingCell(game) !== null && <p className="hint">{t("fadingHint")}</p>)
         )}
       </div>
       {celebrates && game.winner && <Confetti key={id} />}
