@@ -14,13 +14,19 @@
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
+    },
+    {
+      "src": "/alte/maskable-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
     }
   ],
   "start_url": "/alte/",
   "scope": "/alte/",
   "lang": "pt-BR",
   "display": "standalone",
-  "theme_color": "#ffe94e",
-  "background_color": "#ffe94e",
+  "theme_color": "#e8ecff",
+  "background_color": "#e8ecff",
   "id": "/alte/"
 }
