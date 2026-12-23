@@ -2,6 +2,8 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { socketUrl } from "./api.js";
 
 const RETRY_MS = [500, 1000, 2000, 4000];
+// The server drops whoever stays quiet for 90 s, so players who vanish don't get paired with anybody.
+const PING_MS = 20_000;
 const FINAL_CLOSE = { 4001: "replaced", 4003: "unauthorized" };
 
 /**
@@ -41,9 +43,14 @@ export function useOnline(token, onEvent) {
       };
     }
     connect();
+    const ping = setInterval(() => {
+      const socket = socketRef.current;
+      if (socket.readyState === WebSocket.OPEN) socket.send('{"type":"ping"}');
+    }, PING_MS);
 
     return () => {
       closed = true;
+      clearInterval(ping);
       clearTimeout(retry);
       const socket = socketRef.current;
       if (socket.readyState === WebSocket.OPEN) socket.send(JSON.stringify({ type: "leave" }));

@@ -15,7 +15,8 @@
     "test": "vitest run",
     "cap": "node scripts/cap-run.mjs",
     "predeploy": "npm run build",
-    "deploy": "gh-pages -d dist"
+    "deploy": "gh-pages -d dist",
+    "deploy:server": "npm run deploy --workspace server"
   },
   "dependencies": {
     "@capacitor/android": "^7.6.11",

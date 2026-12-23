@@ -1,14 +1,15 @@
-import { createServer } from "node:http";
-import { WebSocketServer } from "ws";
 import { AVATARS, cleanName, isValidName } from "../../shared/players.js";
 import { submitBotGames } from "./botGames.js";
 import { createMatches } from "./matches.js";
 
 const BODY_LIMIT = 64 * 1024;
 const GAMES_PER_REQUEST = 50;
-const HEARTBEAT_MS = 25_000;
+const MESSAGE_LIMIT = 1024;
+// Apps say something every 20 s; a socket quiet for longer than this belongs to somebody who is gone.
+const SILENCE_MS = 90_000;
 const AUTH_TIMEOUT_MS = 10_000;
-const LIMITS = { signup: { max: 10, ms: 60 * 60 * 1000 }, request: { max: 240, ms: 60 * 1000 } };
+// Per address, so sign-ups leave room for a whole class or party on the same Wi-Fi.
+const LIMITS = { signup: { max: 40, ms: 60 * 60 * 1000 }, request: { max: 240, ms: 60 * 1000 } };
 
 // Any site may call the API: access depends on the bearer token, never on cookies.
 const CORS = {
@@ -27,9 +28,12 @@ class HttpError extends Error {
 
 function createLimiter({ max, ms }) {
   let counts = new Map();
-  const reset = setInterval(() => (counts = new Map()), ms);
-  reset.unref();
+  let resetAt = 0;
   return (key) => {
+    if (Date.now() >= resetAt) {
+      counts = new Map();
+      resetAt = Date.now() + ms;
+    }
     const count = (counts.get(key) ?? 0) + 1;
     counts.set(key, count);
     if (count > max) throw new HttpError(429, "too-many-requests");
@@ -38,7 +42,7 @@ function createLimiter({ max, ms }) {
 
 async function readJson(request) {
   let body = "";
-  for await (const chunk of request.setEncoding("utf8")) {
+  for await (const chunk of request.body?.pipeThrough(new TextDecoderStream()) ?? []) {
     body += chunk;
     if (body.length > BODY_LIMIT) throw new HttpError(413, "too-large");
   }
@@ -58,16 +62,22 @@ function readProfile(body) {
   return { name, avatar: body.avatar };
 }
 
-export function createApp(store, { trustProxy = false, turnMs } = {}) {
+const reply = (status, body) =>
+  new Response(body && JSON.stringify(body), {
+    status,
+    headers: { ...CORS, "Content-Type": "application/json", "Cache-Control": "no-store" },
+  });
+
+/** Returns the function that answers every request. */
+export function createApp(store, { turnMs } = {}) {
   const matches = createMatches(store, { turnMs });
   const limitSignup = createLimiter(LIMITS.signup);
   const limitRequest = createLimiter(LIMITS.request);
 
-  const addressOf = (request) =>
-    (trustProxy && request.headers["x-forwarded-for"]?.split(",").at(-1).trim()) || request.socket.remoteAddress;
+  const addressOf = (request) => request.headers.get("CF-Connecting-IP");
 
   const playerOf = (request) => {
-    const token = request.headers.authorization?.match(/^Bearer (.+)$/)?.[1];
+    const token = request.headers.get("Authorization")?.match(/^Bearer (.+)$/)?.[1];
     return token ? store.playerByToken(token) : undefined;
   };
   const requirePlayer = (request) => {
@@ -110,74 +120,63 @@ export function createApp(store, { trustProxy = false, turnMs } = {}) {
     "GET /api/ranking": (request, url) => store.ranking(url.searchParams.get("period"), playerOf(request)?.id),
   };
 
-  const server = createServer(async (request, response) => {
-    const reply = (status, body) => {
-      response.writeHead(status, { ...CORS, "Content-Type": "application/json", "Cache-Control": "no-store" });
-      response.end(body && JSON.stringify(body));
-    };
-    try {
-      if (request.method === "OPTIONS") return reply(204);
-      limitRequest(addressOf(request));
-      const url = new URL(request.url, "http://localhost");
-      const route = routes[`${request.method} ${url.pathname}`];
-      if (!route) throw new HttpError(404, "not-found");
-      reply(200, await route(request, url));
-    } catch (error) {
-      if (!(error instanceof HttpError)) console.error(error);
-      reply(error.status ?? 500, { error: error.status ? error.message : "internal" });
-    }
-  });
+  function openSocket() {
+    const { 0: client, 1: socket } = new WebSocketPair();
+    socket.accept();
 
-  const sockets = new WebSocketServer({ server, path: "/ws", maxPayload: 1024 });
-  sockets.on("connection", (socket) => {
     let playerId = null;
     const connection = {
-      send: (message) => socket.readyState === socket.OPEN && socket.send(JSON.stringify(message)),
+      send: (message) => socket.readyState === WebSocket.OPEN && socket.send(JSON.stringify(message)),
       replaced: () => socket.close(4001, "replaced"),
     };
-    const authTimeout = setTimeout(() => socket.close(4003, "unauthorized"), AUTH_TIMEOUT_MS);
+    let timeout = setTimeout(() => socket.close(4003, "unauthorized"), AUTH_TIMEOUT_MS);
+    const gone = () => {
+      clearTimeout(timeout);
+      if (playerId) matches.disconnect(playerId, connection);
+    };
+    const waitForNext = () => {
+      clearTimeout(timeout);
+      timeout = setTimeout(() => {
+        gone();
+        socket.close(4000, "silent");
+      }, SILENCE_MS);
+    };
 
-    socket.isAlive = true;
-    socket.on("pong", () => (socket.isAlive = true));
-    socket.on("error", () => socket.terminate());
-    socket.on("message", (data) => {
+    socket.addEventListener("message", ({ data }) => {
+      if (typeof data !== "string" || data.length > MESSAGE_LIMIT) return socket.close(1009, "too-large");
       let message;
       try {
         message = JSON.parse(data);
       } catch {
         return;
       }
-      if (playerId) return matches.receive(playerId, message);
+      if (playerId) {
+        waitForNext();
+        return matches.receive(playerId, message);
+      }
       const player = message?.type === "auth" && typeof message.token === "string" && store.playerByToken(message.token);
       if (!player) return socket.close(4003, "unauthorized");
-      clearTimeout(authTimeout);
+      waitForNext();
       playerId = player.id;
       matches.connect(playerId, connection);
     });
-    socket.on("close", () => {
-      clearTimeout(authTimeout);
-      if (playerId) matches.disconnect(playerId, connection);
-    });
-  });
+    socket.addEventListener("close", gone);
+    socket.addEventListener("error", gone);
+    return new Response(null, { status: 101, webSocket: client });
+  }
 
-  const heartbeat = setInterval(() => {
-    for (const socket of sockets.clients) {
-      if (!socket.isAlive) {
-        socket.terminate();
-        continue;
-      }
-      socket.isAlive = false;
-      socket.ping();
+  return async function handle(request) {
+    try {
+      if (request.method === "OPTIONS") return reply(204);
+      limitRequest(addressOf(request));
+      const url = new URL(request.url);
+      if (url.pathname === "/ws" && request.headers.get("Upgrade") === "websocket") return openSocket();
+      const route = routes[`${request.method} ${url.pathname}`];
+      if (!route) throw new HttpError(404, "not-found");
+      return reply(200, await route(request, url));
+    } catch (error) {
+      if (!(error instanceof HttpError)) console.error(error);
+      return reply(error.status ?? 500, { error: error.status ? error.message : "internal" });
     }
-  }, HEARTBEAT_MS);
-
-  return {
-    listen: (port, host) => new Promise((done) => server.listen(port, host, () => done(server.address().port))),
-    close: () => {
-      clearInterval(heartbeat);
-      matches.close();
-      sockets.clients.forEach((socket) => socket.terminate());
-      return new Promise((done) => server.close(done));
-    },
   };
 }
