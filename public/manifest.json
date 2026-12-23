@@ -1,6 +1,6 @@
 {
-  "short_name": "velha",
-  "name": "Alte Schewde - find out why the names",
+  "short_name": "Velha",
+  "name": "Alte Schwede - Jogo da Velha",
   "description": "O jogo da velha mais divertido do mundo!",
   "icons": [
     {
@@ -20,7 +20,7 @@
   "scope": "/alte/",
   "lang": "pt-BR",
   "display": "standalone",
-  "theme_color": "#000000",
-  "background_color": "#123",
+  "theme_color": "#ffe94e",
+  "background_color": "#ffe94e",
   "id": "/alte/"
 }
