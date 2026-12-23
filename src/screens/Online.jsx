@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { REACTIONS } from "../../shared/players.js";
 import { replay, resultFor } from "../../shared/rules.js";
+import { PieceIcon } from "../components/Board.jsx";
 import Choice from "../components/Choice.jsx";
 import Match from "../components/Match.jsx";
 import ServerGate from "../components/ServerGate.jsx";
@@ -95,7 +96,7 @@ function Connected({ invitedTo }) {
 function Waiting({ title, hint, onCancel, children }) {
   return (
     <div className="waiting">
-      <div className="spinner" aria-hidden="true"><i /><i /></div>
+      <div className="spinner" aria-hidden="true"><PieceIcon symbol="O" /><PieceIcon symbol="X" /></div>
       <h1>{title}</h1>
       {hint && <p>{hint}</p>}
       {children}

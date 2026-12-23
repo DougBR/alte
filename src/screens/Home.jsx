@@ -11,8 +11,8 @@ import { BOT_AVATAR } from "../../shared/players.js";
 import { LEVELS } from "../../shared/bot.js";
 
 const VARIANTS = [
-  { value: "classic", label: "Clássico", icon: "#️⃣" },
-  { value: "infinite", label: "Infinito", icon: "♾️" },
+  { value: "classic", label: "Clássico" },
+  { value: "infinite", label: "Infinito" },
 ];
 const RULES = {
   classic: "Três em linha ganha. Tabuleiro cheio, deu velha.",

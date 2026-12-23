@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { pickMove } from "../../shared/bot.js";
 import { BOT_AVATAR } from "../../shared/players.js";
 import { O, X, other, play, replay, resultFor } from "../../shared/rules.js";
+import { PieceIcon } from "../components/Board.jsx";
 import Match from "../components/Match.jsx";
 import { LEVEL_NAMES, PIECE_NAMES, endMessage } from "../lib/messages.js";
 import { account, games, recordGame } from "../lib/player.js";
@@ -60,10 +61,10 @@ export default function DeviceMatch({ kind }) {
 
   const sides = againstBot
     ? {
-        O: { name: me?.name ?? "Você", avatar: me?.avatar ?? "🟢" },
+        O: { name: me?.name ?? "Você", avatar: me?.avatar ?? <PieceIcon symbol="O" /> },
         X: { name: `Bot ${LEVEL_NAMES[level]}`, avatar: BOT_AVATAR[level] },
       }
-    : { O: { name: PIECE_NAMES.O, avatar: "🟢" }, X: { name: PIECE_NAMES.X, avatar: "❌" } };
+    : { O: { name: PIECE_NAMES.O, avatar: <PieceIcon symbol="O" /> }, X: { name: PIECE_NAMES.X, avatar: <PieceIcon symbol="X" /> } };
 
   let result = null;
   let status = againstBot ? (botsTurn ? "Bot pensando…" : "Sua vez") : `Vez do ${PIECE_NAMES[game.turn]}`;

@@ -18,7 +18,7 @@ const TABS = [
   { path: "perfil", label: "Perfil", icon: "M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM4.500 20.500c1-4 4-5.500 7.500-5.500s6.500 1.500 7.500 5.500" },
 ];
 const MATCH_ROUTES = ["bot", "amigo", "online"];
-const PAGE_COLOR = { true: "#151c46", false: "#ffe94e" };
+const PAGE_COLOR = { true: "#0d1030", false: "#e8ecff" };
 
 function useTheme() {
   const { theme } = settings.use();
@@ -67,7 +67,7 @@ export default function App() {
   return (
     <div className="app">
       <header className="top">
-        {inMatch ? <a className="back" href="#/">← Início</a> : <span />}
+        {inMatch ? <a className="back" href="#/">← Início</a> : <img className="logo" src="./favicon.svg" alt="" />}
         <button type="button" className="sound" aria-pressed={sound} onClick={() => change({ sound: !sound })}>
           {sound ? "Som ligado" : "Som desligado"}
         </button>

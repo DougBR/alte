@@ -61,4 +61,4 @@ npx cap open ios                # Xcode, para assinar e enviar à loja
 npx cap open android            # Android Studio, idem
 ```
 
-O Android precisa de `ANDROID_HOME` e do Java que vem com o Android Studio em `JAVA_HOME`. Ícones e telas de abertura saem de `assets/`, com `npx @capacitor/assets generate --ios --android`.
+O Android precisa de `ANDROID_HOME` e do Java que vem com o Android Studio em `JAVA_HOME`. O logo é `public/favicon.svg`. Ícones e telas de abertura dos apps saem de `assets/`, com `npx @capacitor/assets generate --ios --android`.
