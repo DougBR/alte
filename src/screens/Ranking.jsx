@@ -1,15 +1,13 @@
 import { useCallback, useEffect, useState } from "react";
 import Choice from "../components/Choice.jsx";
 import { NoServer, SignUp } from "../components/ServerGate.jsx";
+import { t } from "../i18n/index.js";
 import { ApiError, call, errorMessage, hasServer } from "../lib/api.js";
 import { signed } from "../lib/messages.js";
 import { account, sync } from "../lib/player.js";
 import { tierOf } from "../lib/progress.js";
 
-const PERIODS = [
-  { value: "all", label: "Geral" },
-  { value: "week", label: "Últimos 7 dias" },
-];
+const PERIODS = ["all", "week"];
 const MEDALS = { 1: "🥇", 2: "🥈", 3: "🥉" };
 
 function Row({ player, period, isMe }) {
@@ -19,7 +17,7 @@ function Row({ player, period, isMe }) {
       <span className="rank-avatar" aria-hidden="true">{player.avatar}</span>
       <span className="rank-name">
         {player.name}
-        <small>{tierOf(player.rating).name} · {player.wins}V {player.draws}E {player.losses}D</small>
+        <small>{t(`tier.${tierOf(player.rating).id}`)} · {t("record", { w: player.wins, d: player.draws, l: player.losses })}</small>
       </span>
       <strong>{period === "week" ? signed(player.points) : player.points}</strong>
     </li>
@@ -47,19 +45,25 @@ function List({ token }) {
   const meIsListed = data?.me && data.players.some(({ id }) => id === data.me.id);
   return (
     <>
-      <Choice label="Período" hideLabel options={PERIODS} value={period} onChange={setPeriod} />
+      <Choice
+        label={t("period.label")}
+        hideLabel
+        options={PERIODS.map((value) => ({ value, label: t(`period.${value}`) }))}
+        value={period}
+        onChange={setPeriod}
+      />
       {error && (
         <div className="empty">
           <span aria-hidden="true">📡</span>
           <p>{errorMessage(error)}</p>
-          <button type="button" className="button primary" onClick={load}>Tentar de novo</button>
+          <button type="button" className="button primary" onClick={load}>{t("tryAgain")}</button>
         </div>
       )}
-      {!data && !error && <div className="skeleton" aria-label="Carregando ranking" />}
+      {!data && !error && <div className="skeleton" aria-label={t("loadingRanking")} />}
       {data?.total === 0 && (
         <div className="empty">
           <span aria-hidden="true">🏆</span>
-          <p>Ninguém pontuou ainda. O primeiro lugar está vago!</p>
+          <p>{t("rankingEmpty")}</p>
         </div>
       )}
       {data?.total > 0 && (
@@ -78,14 +82,14 @@ export default function Ranking() {
   const me = account.use();
   return (
     <div className="page">
-      <h1>Ranking</h1>
+      <h1>{t("nav.ranking")}</h1>
       {hasServer ? (
         <>
-          {!me && <SignUp reason="Suas partidas contra o bot já entram no ranking." />}
+          {!me && <SignUp reason={t("rankingReason")} />}
           <List token={me?.token} />
         </>
       ) : (
-        <NoServer>O ranking geral ainda não está no ar. Seus pontos ficam guardados aqui e entram nele quando você criar seu perfil.</NoServer>
+        <NoServer>{t("rankingUnavailable")}</NoServer>
       )}
     </div>
   );

@@ -9,6 +9,7 @@ Começou como o [tutorial do React](http://react.dev/learn/tutorial-tic-tac-toe)
 - **Com amigo no mesmo aparelho**, ou **online**: partida rápida valendo pontos ou sala com código, com revanche e reações.
 - **Ranking geral e dos últimos 7 dias**, com pontos no sistema Elo.
 - **Histórico** com replay de cada partida, estatísticas e conquistas.
+- **Sete idiomas:** português, inglês, chinês, híndi, espanhol, árabe e francês, conforme o aparelho ou à escolha no Perfil.
 - Sons, vibração, avisos, tema de dia e de noite, e funciona sem internet.
 
 ## Rodar
@@ -30,6 +31,7 @@ O endereço do servidor é `VITE_API_URL`: em `.env.development` para desenvolve
 |---|---|
 | `shared/` | Regras, bot e pontuação, usados pelo jogo **e** pelo servidor |
 | `src/` | O jogo (React + Vite) |
+| `src/i18n/` | Os textos, um arquivo por idioma; um teste confere se nenhum ficou faltando |
 | `server/` | Ranking, histórico e partidas online (Cloudflare Workers + Durable Object com SQLite) |
 | `ios/`, `android/` | Os apps, gerados pelo Capacitor |
 
@@ -61,4 +63,4 @@ npx cap open ios                # Xcode, para assinar e enviar à loja
 npx cap open android            # Android Studio, idem
 ```
 
-O Android precisa de `ANDROID_HOME` e do Java que vem com o Android Studio em `JAVA_HOME`. Ícones e telas de abertura saem de `assets/`, com `npx @capacitor/assets generate --ios --android`.
+O Android precisa de `ANDROID_HOME` e do Java que vem com o Android Studio em `JAVA_HOME`. O logo é `public/favicon.svg`. Ícones e telas de abertura dos apps saem de `assets/`, com `npx @capacitor/assets generate --ios --android`.

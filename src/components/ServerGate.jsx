@@ -1,3 +1,4 @@
+import { t } from "../i18n/index.js";
 import { hasServer } from "../lib/api.js";
 import { account, signUp } from "../lib/player.js";
 import { toast } from "../lib/toast.js";
@@ -9,7 +10,7 @@ export function NoServer({ children }) {
     <div className="empty">
       <span aria-hidden="true">📡</span>
       <p>{children}</p>
-      <button type="button" className="button primary" onClick={() => go("bot")}>Jogar contra o bot</button>
+      <button type="button" className="button primary" onClick={() => go("bot")}>{t("playBot")}</button>
     </div>
   );
 }
@@ -17,15 +18,15 @@ export function NoServer({ children }) {
 export function SignUp({ reason }) {
   async function save(name, avatar) {
     await signUp(name, avatar);
-    toast({ icon: avatar, title: `Bem-vindo ao ranking, ${name}!`, tone: "good" });
+    toast({ icon: avatar, title: t("welcome", { name }), tone: "good" });
   }
   return (
     <section className="card">
-      <h2>Escolha seu apelido</h2>
+      <h2>{t("chooseNickname")}</h2>
       <p>{reason}</p>
-      <ProfileForm action="Entrar" onSave={save} />
+      <ProfileForm action={t("signUp")} onSave={save} />
       <p className="hint">
-        Já tem perfil em outro aparelho? <a href="#/perfil">Use seu código</a>.
+        {t("otherDevice")} <a href="#/perfil">{t("useCode")}</a>
       </p>
     </section>
   );

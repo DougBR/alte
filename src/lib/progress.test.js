@@ -28,7 +28,7 @@ describe("newlyEarned", () => {
   });
 });
 
-it("names the tier for a rating", () => {
-  expect(tierOf(1000).name).toBe("Aprendiz");
-  expect(tierOf(1500).name).toBe("Lenda");
+it("finds the tier for a rating", () => {
+  expect(tierOf(1000).id).toBe("learner");
+  expect(tierOf(1500).id).toBe("legend");
 });

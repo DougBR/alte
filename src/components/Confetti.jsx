@@ -2,7 +2,7 @@ import { useEffect, useRef } from "react";
 
 const PIECES = 130;
 const DURATION_MS = 2800;
-const COLORS = ["#ff4785", "#0a6bb3", "#1f2a63", "#ffffff", "#ffe94e", "#c4266a"];
+const COLORS = ["#ff4f5e", "#2b4bff", "#7f96ff", "#ffffff", "#ffb3b8", "#10143a"];
 
 const newPiece = (width, height) => ({
   x: width / 2 + (Math.random() - 0.5) * width * 0.3,
