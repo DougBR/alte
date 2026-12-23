@@ -3,7 +3,7 @@
 //   node scripts/cap-run.mjs <ios|android> [local|network|prod] [--no-run]
 //
 // Target selects the backend the bundled app talks to:
-//   prod     (default) — the VITE_API_URL from .env, if there is one.
+//   prod     (default) — the VITE_API_URL from .env.production.
 //   local    — the backend on THIS machine. iOS simulator → http://localhost:4100,
 //              Android emulator → http://10.0.2.2:4100 (its host alias).
 //   network  — the backend at this Mac's LAN IP (http://<ip>:4100). Use for a
@@ -43,7 +43,7 @@ function lanIp() {
   throw new Error("Could not detect a LAN IP address for the 'network' target.");
 }
 
-// Resolve the API base URL. `null` = leave VITE_API_URL to .env (prod).
+// Resolve the API base URL. `null` = leave VITE_API_URL to .env.production.
 function apiUrl() {
   if (target === "prod") return null;
   if (target === "network") return `http://${lanIp()}:${API_PORT}`;
@@ -68,14 +68,14 @@ function ensureAndroidCleartext(ip) {
 }
 
 const url = apiUrl();
-console.log(`\n▸ platform=${platform}  target=${target}  API=${url ?? "(.env / prod)"}\n`);
+console.log(`\n▸ platform=${platform}  target=${target}  API=${url ?? "(.env.production)"}\n`);
 
 if (platform === "android" && target === "network") ensureAndroidCleartext(lanIp());
 
 const run = (cmd, cmdArgs, env) =>
   execFileSync(cmd, cmdArgs, { cwd: root, stdio: "inherit", env: { ...process.env, ...env } });
 
-// 1) Build web with the chosen API URL (VITE_API_URL in the env overrides .env).
+// 1) Build web with the chosen API URL (VITE_API_URL in the env overrides .env.production).
 run("npx", ["vite", "build"], url ? { VITE_API_URL: url } : {});
 // 2) Copy web + regenerate native config.
 run("npx", ["cap", "sync", platform], url ? { CAP_HTTP_SERVER: "true" } : {});

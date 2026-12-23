@@ -3,6 +3,4 @@ build
 dist
 .DS_Store
 *.local
-*.db
-*.db-shm
-*.db-wal
+.wrangler

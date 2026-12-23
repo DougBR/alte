@@ -1,22 +1,21 @@
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { afterAll, beforeEach, describe, expect, it } from "vitest";
+import { createTestHarness } from "wrangler";
 import WebSocket from "ws";
 import { pickMove } from "../../shared/bot.js";
 import { O, X, emptyCells, play, startGame } from "../../shared/rules.js";
-import { createApp } from "./app.js";
-import { openStore } from "./store.js";
 
 const TURN_MS = 300;
-let app, store, base;
+// The Worker as configured, on Cloudflare's own runtime, with an empty database for each test.
+const server = createTestHarness({
+  workers: [{ configPath: new URL("../wrangler.jsonc", import.meta.url), vars: { TURN_MS } }],
+});
+let base;
 
 beforeEach(async () => {
-  store = openStore();
-  app = createApp(store, { turnMs: TURN_MS });
-  base = `http://127.0.0.1:${await app.listen(0, "127.0.0.1")}`;
+  if (base) await server.reset();
+  base = (await server.listen()).url.origin;
 });
-afterEach(async () => {
-  await app.close();
-  store.close();
-});
+afterAll(() => server.close());
 
 async function call(method, path, { token, body } = {}) {
   const response = await fetch(base + path, {
@@ -27,6 +26,7 @@ async function call(method, path, { token, body } = {}) {
   return { status: response.status, body: await response.json() };
 }
 
+const me = async ({ token }) => (await call("GET", "/api/me", { token })).body.player;
 const signUp = async (name) => (await call("POST", "/api/players", { body: { name, avatar: "🦜" } })).body;
 
 function botGame(level, wanted = () => true) {
@@ -153,7 +153,7 @@ describe("online", () => {
       (index % 2 ? two : one).send({ type: "move", id, cell });
       await Promise.all([one, two].map((p) => p.until((m) => isMatch(m) && m.moves.length === index + 1)));
     }
-    const ratings = accounts.map(({ player }) => store.player(player.id).rating).sort();
+    const ratings = (await Promise.all(accounts.map(me))).map((p) => p.rating).sort();
     expect(ratings).toEqual([984, 1016].sort());
 
     one.send({ type: "rematch" });
@@ -171,8 +171,8 @@ describe("online", () => {
     one.send({ type: "leave" });
     const end = await two.until((m) => isMatch(m) && m.outcome);
     expect(end.outcome).toMatchObject({ reason: "left", winner: end.you, delta: null });
-    expect(accounts.map(({ player }) => store.player(player.id).rating)).toEqual([1000, 1000]);
-    expect(store.games(accounts[0].player.id)).toHaveLength(1);
+    expect((await Promise.all(accounts.map(me))).map((p) => p.rating)).toEqual([1000, 1000]);
+    expect((await call("GET", "/api/games", accounts[0])).body.games).toHaveLength(1);
   });
 
   it("gives the game to whoever is waiting when the clock runs out", async () => {
@@ -184,7 +184,7 @@ describe("online", () => {
   it("puts a player who reconnects back in the match", async () => {
     const { accounts, id, one } = await pair(quick);
     one.socket.terminate();
-    const back = await connect(accounts.find(({ player }) => store.player(player.id).name === "Ana"));
+    const back = await connect(accounts.find(({ player }) => player.name === "Ana"));
     expect((await back.until(isMatch)).id).toBe(id);
   });
 

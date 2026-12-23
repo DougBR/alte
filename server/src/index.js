@@ -1,16 +1,19 @@
+import { DurableObject } from "cloudflare:workers";
 import { createApp } from "./app.js";
 import { openStore } from "./store.js";
 
-const port = Number(process.env.PORT ?? 4100);
-const store = openStore(process.env.DATABASE_PATH ?? "velha.db");
-const app = createApp(store, { trustProxy: process.env.TRUST_PROXY === "true" });
+/** The whole server: one object that holds the database and the matches being played. */
+export class Velha extends DurableObject {
+  constructor(ctx, env) {
+    super(ctx, env);
+    this.app = createApp(openStore(ctx.storage), { turnMs: env.TURN_MS });
+  }
 
-console.log(`Velha server on port ${await app.listen(port, "0.0.0.0")}`);
-
-for (const signal of ["SIGINT", "SIGTERM"]) {
-  process.once(signal, async () => {
-    await app.close();
-    store.close();
-    process.exit(0);
-  });
+  fetch(request) {
+    return this.app(request);
+  }
 }
+
+export default {
+  fetch: (request, env) => env.VELHA.get(env.VELHA.idFromName("velha")).fetch(request),
+};

@@ -3,14 +3,12 @@
   "version": "2.0.0",
   "private": true,
   "type": "module",
-  "engines": {
-    "node": ">=24"
-  },
   "scripts": {
-    "start": "node src/index.js",
-    "dev": "node --watch src/index.js"
+    "dev": "wrangler dev --ip 0.0.0.0 --port 4100",
+    "deploy": "wrangler deploy"
   },
-  "dependencies": {
+  "devDependencies": {
+    "wrangler": "^4.0.0",
     "ws": "^8.23.4"
   }
 }

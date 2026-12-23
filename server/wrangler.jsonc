@@ -1,0 +1,10 @@
+{
+  "name": "velha",
+  "main": "src/index.js",
+  "compatibility_date": "2026-10-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "send_metrics": false,
+  "observability": { "enabled": true },
+  "durable_objects": { "bindings": [{ "name": "VELHA", "class_name": "Velha" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Velha"] }]
+}

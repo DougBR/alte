@@ -17,12 +17,12 @@ Precisa do Node 24.
 
 ```bash
 npm install
-npm run server                                  # ranking e online, em http://localhost:4100
-VITE_API_URL=http://localhost:4100 npm run dev  # o jogo, em http://localhost:5173
+npm run server  # ranking e online, em http://localhost:4100
+npm run dev     # o jogo, em http://localhost:5173
 npm test
 ```
 
-Sem `VITE_API_URL` o jogo funciona sozinho no aparelho: as telas de ranking e online avisam que não estão no ar, e os pontos ficam guardados até haver um servidor.
+O endereço do servidor é `VITE_API_URL`: em `.env.development` para desenvolver e em `.env.production` para o que é publicado. Sem ele o jogo funciona sozinho no aparelho: as telas de ranking e online avisam que não estão no ar, e os pontos ficam guardados até haver um servidor.
 
 ## Como é feito
 
@@ -30,7 +30,7 @@ Sem `VITE_API_URL` o jogo funciona sozinho no aparelho: as telas de ranking e on
 |---|---|
 | `shared/` | Regras, bot e pontuação, usados pelo jogo **e** pelo servidor |
 | `src/` | O jogo (React + Vite) |
-| `server/` | Ranking, histórico e partidas online (Node + SQLite + WebSocket) |
+| `server/` | Ranking, histórico e partidas online (Cloudflare Workers + Durable Object com SQLite) |
 | `ios/`, `android/` | Os apps, gerados pelo Capacitor |
 
 O servidor não acredita no resultado que o jogo manda. Partidas online são jogadas nele; partidas contra o bot são refeitas jogada a jogada, e cada jogada do bot precisa ser uma que aquele nível faria. Por isso, **mudar um nível em `shared/bot.js` faz o servidor recusar partidas de versões antigas do app**.
@@ -39,20 +39,16 @@ Não há senha nem e-mail: o perfil é um apelido e um código secreto, que tamb
 
 ## Publicar
 
-**Servidor:** é um processo só, com um arquivo SQLite. Guarde `/data` em disco permanente e rode uma única instância, porque as partidas em andamento ficam na memória.
+**Servidor:** roda no plano grátis da Cloudflare, sem máquina para cuidar.
 
 ```bash
-docker build -f server/Dockerfile -t velha-server .
-docker run -p 8080:8080 -v velha:/data velha-server
+npx wrangler login      # só na primeira vez
+npm run deploy:server
 ```
 
-| Variável | Para quê | No Docker |
-|---|---|---|
-| `PORT` | Porta | `8080` |
-| `DATABASE_PATH` | Arquivo do banco | `/data/velha.db` |
-| `TRUST_PROXY` | `true` atrás de um proxy que preenche `X-Forwarded-For` | `true` |
+Tudo fica num único Durable Object: o banco SQLite, que é permanente, e as partidas em andamento, que ficam na memória e se perdem quando se publica uma versão nova. O plano grátis dá 100 mil pedidos por dia (20 mensagens de partida contam como um); se acabar, o ranking e o online param até a meia-noite UTC e o resto do jogo continua.
 
-**Web:** ponha o endereço **https** do servidor em `.env` (veja `.env.example`) e rode `npm run deploy`, que publica no GitHub Pages.
+**Web:** `npm run deploy` publica no GitHub Pages, com o servidor de `.env.production`.
 
 **Apps:**
 
@@ -60,7 +56,7 @@ docker run -p 8080:8080 -v velha:/data velha-server
 npm run cap -- ios local        # simulador, com o servidor deste Mac
 npm run cap -- android local    # emulador, idem
 npm run cap -- android network  # celular na mesma rede
-npm run cap -- ios              # com o endereço do .env
+npm run cap -- ios              # com o servidor publicado
 npx cap open ios                # Xcode, para assinar e enviar à loja
 npx cap open android            # Android Studio, idem
 ```

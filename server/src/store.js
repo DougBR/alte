@@ -1,5 +1,4 @@
 import { createHash, randomBytes, randomUUID } from "node:crypto";
-import { DatabaseSync } from "node:sqlite";
 import { START_RATING } from "../../shared/rating.js";
 
 const WEEK_MS = 7 * 24 * 60 * 60 * 1000;
@@ -20,11 +19,9 @@ const publicPlayer = (row) =>
     losses: row.losses,
   };
 
-export function openStore(path = ":memory:") {
-  const db = new DatabaseSync(path);
-  db.exec(`
-    PRAGMA journal_mode = WAL;
-    PRAGMA foreign_keys = ON;
+/** `storage` is the storage of a SQLite-backed Durable Object, which enforces foreign keys by itself. */
+export function openStore(storage) {
+  storage.sql.exec(`
     CREATE TABLE IF NOT EXISTS players (
       id TEXT PRIMARY KEY,
       token_hash TEXT NOT NULL UNIQUE,
@@ -59,41 +56,33 @@ export function openStore(path = ":memory:") {
     CREATE INDEX IF NOT EXISTS games_by_time ON games (created_at);
   `);
 
+  const prepare = (query) => {
+    const all = (...values) => storage.sql.exec(query, ...values).toArray();
+    return { all, run: all, get: (...values) => all(...values)[0] };
+  };
   const sql = {
-    insertPlayer: db.prepare(
+    insertPlayer: prepare(
       "INSERT INTO players (id, token_hash, name, name_key, avatar, rating, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)"
     ),
-    byToken: db.prepare("SELECT * FROM players WHERE token_hash = ?"),
-    byId: db.prepare("SELECT * FROM players WHERE id = ?"),
-    byName: db.prepare("SELECT id FROM players WHERE name_key = ?"),
-    rename: db.prepare("UPDATE players SET name = ?, name_key = ?, avatar = ? WHERE id = ?"),
-    remove: db.prepare("DELETE FROM players WHERE id = ?"),
-    score: db.prepare(
+    byToken: prepare("SELECT * FROM players WHERE token_hash = ?"),
+    byId: prepare("SELECT * FROM players WHERE id = ?"),
+    byName: prepare("SELECT id FROM players WHERE name_key = ?"),
+    rename: prepare("UPDATE players SET name = ?, name_key = ?, avatar = ? WHERE id = ?"),
+    remove: prepare("DELETE FROM players WHERE id = ?"),
+    score: prepare(
       "UPDATE players SET rating = rating + ?, wins = wins + ?, draws = draws + ?, losses = losses + ? WHERE id = ?"
     ),
-    insertGame: db.prepare(`INSERT INTO games
+    insertGame: prepare(`INSERT INTO games
       (id, player_id, kind, variant, level, opponent_name, opponent_avatar, you, first, moves, result, reason, delta, played_at, created_at)
       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`),
-    game: db.prepare("SELECT * FROM games WHERE player_id = ? AND id = ?"),
-    games: db.prepare("SELECT * FROM games WHERE player_id = ? ORDER BY played_at DESC LIMIT ?"),
-    rankAll: db.prepare(`SELECT *, rating AS points, RANK() OVER (ORDER BY rating DESC) AS rank
+    game: prepare("SELECT * FROM games WHERE player_id = ? AND id = ?"),
+    games: prepare("SELECT * FROM games WHERE player_id = ? ORDER BY played_at DESC LIMIT ?"),
+    rankAll: prepare(`SELECT *, rating AS points, RANK() OVER (ORDER BY rating DESC) AS rank
       FROM players WHERE wins + draws + losses > 0`),
-    rankWeek: db.prepare(`SELECT p.*, SUM(g.delta) AS points, RANK() OVER (ORDER BY SUM(g.delta) DESC) AS rank
+    rankWeek: prepare(`SELECT p.*, SUM(g.delta) AS points, RANK() OVER (ORDER BY SUM(g.delta) DESC) AS rank
       FROM games g JOIN players p ON p.id = g.player_id
       WHERE g.created_at > ? AND g.delta IS NOT NULL GROUP BY p.id`),
   };
-
-  function transaction(work) {
-    db.exec("BEGIN IMMEDIATE");
-    try {
-      const value = work();
-      db.exec("COMMIT");
-      return value;
-    } catch (error) {
-      db.exec("ROLLBACK");
-      throw error;
-    }
-  }
 
   const gameView = (row) => ({
     id: row.id,
@@ -138,14 +127,16 @@ export function openStore(path = ":memory:") {
       sql.rename.run(name, nameKey(name), avatar, id);
       return this.player(id);
     },
-    deletePlayer: (id) => sql.remove.run(id),
+    deletePlayer(id) {
+      sql.remove.run(id);
+    },
     game: (playerId, id) => {
       const row = sql.game.get(playerId, id);
       return row ? gameView(row) : null;
     },
     games: (playerId) => sql.games.all(playerId, HISTORY_SIZE).map(gameView),
     /** Saves the same match for one or two players, all or nothing. */
-    saveGames: (entries) => transaction(() => entries.forEach(({ playerId, game }) => saveGame(playerId, game))),
+    saveGames: (entries) => storage.transactionSync(() => entries.forEach(({ playerId, game }) => saveGame(playerId, game))),
     ranking(period, playerId) {
       const rows = period === "week" ? sql.rankWeek.all(Date.now() - WEEK_MS) : sql.rankAll.all();
       const view = (row) => ({ ...publicPlayer(row), rank: row.rank, points: row.points });
@@ -153,6 +144,5 @@ export function openStore(path = ":memory:") {
       const mine = rows.find((row) => row.id === playerId);
       return { total: rows.length, players: rows.slice(0, RANKING_SIZE).map(view), me: mine ? view(mine) : null };
     },
-    close: () => db.close(),
   };
 }

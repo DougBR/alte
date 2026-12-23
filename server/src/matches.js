@@ -222,6 +222,5 @@ export function createMatches(store, { turnMs = 20_000 } = {}) {
       if (Object.hasOwn(actions, message?.type)) actions[message.type](playerId, message);
     },
     leave,
-    close: () => [...rooms.values()].forEach(closeRoom),
   };
 }
