@@ -1,0 +1,9 @@
+{
+  "pt": { "online": "Partidas ao vivo, com quem estiver online", "infinite": "Modo Infinito: quase nunca dá velha", "ranking": "Suba no ranking mundial", "win": "Quatro bots, do fácil ao gênio", "history": "Reveja cada jogada" },
+  "en": { "online": "Live matches against anyone online", "infinite": "Infinite mode: almost never a draw", "ranking": "Climb the global ranking", "win": "Four bots, from easy to genius", "history": "Replay every move" },
+  "es": { "online": "Partidas en vivo contra quien esté en línea", "infinite": "Modo Infinito: casi nunca hay empate", "ranking": "Sube en el ranking mundial", "win": "Cuatro bots, de fácil a genio", "history": "Repasa cada jugada" },
+  "fr": { "online": "Des parties en direct, contre n'importe qui", "infinite": "Mode Infini : presque jamais de match nul", "ranking": "Grimpe au classement mondial", "win": "Quatre bots, de facile à génie", "history": "Revois chaque coup" },
+  "zh": { "online": "在线实时对战", "infinite": "无限模式：几乎没有平局", "ranking": "冲上全球排行榜", "win": "四种机器人，从简单到天才", "history": "回放每一步" },
+  "hi": { "online": "ऑनलाइन किसी से भी लाइव मैच", "infinite": "अनंत मोड: बराबरी लगभग कभी नहीं", "ranking": "विश्व रैंकिंग में ऊपर चढ़ें", "win": "चार बॉट, आसान से जीनियस तक", "history": "हर चाल दोबारा देखें" },
+  "ar": { "online": "مباريات مباشرة ضد أي لاعب متصل", "infinite": "الوضع اللانهائي: نادرًا ما ينتهي بالتعادل", "ranking": "اصعد في التصنيف العالمي", "win": "أربعة بوتات، من السهل إلى العبقري", "history": "أعد مشاهدة كل حركة" }
+}
