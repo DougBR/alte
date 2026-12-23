@@ -16,8 +16,20 @@ android {
             ignoreAssetsPattern '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
         }
     }
+    signingConfigs {
+        // Filled in by scripts/store-build.mjs; without it, release builds come out unsigned.
+        if (System.getenv("VELHA_KEYSTORE")) {
+            release {
+                storeFile file(System.getenv("VELHA_KEYSTORE"))
+                storePassword System.getenv("VELHA_KEYSTORE_PASSWORD")
+                keyAlias "upload"
+                keyPassword System.getenv("VELHA_KEYSTORE_PASSWORD")
+            }
+        }
+    }
     buildTypes {
         release {
+            signingConfig signingConfigs.findByName("release")
             minifyEnabled true
             shrinkResources true
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'

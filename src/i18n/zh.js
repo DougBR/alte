@@ -59,6 +59,8 @@ export default {
   accountGone: "服务器上已没有你的个人资料", accountGoneHint: "重新创建一个即可回到排行榜。",
   "error.offline": "无法连接服务器，请重试。", "error.no-server": "服务器尚未开放。",
   "error.name-taken": "这个昵称已被使用。", "error.invalid-name": "请使用 2 到 16 个文字或数字。",
+  "error.offensive-name": "不允许使用这个昵称，请换一个。",
+  offensiveSeen: "看到冒犯性的昵称？", report: "举报", privacy: "隐私政策",
   "error.too-many-requests": "慢一点！请稍后再试。", "error.unauthorized": "无法识别此代码。",
   "error.room-not-found": "找不到房间，请检查代码。", "error.room-full": "这个房间已经满了。",
   "error.other": "出错了，请重试。",

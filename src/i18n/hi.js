@@ -59,6 +59,8 @@ export default {
   accountGone: "आपकी प्रोफ़ाइल अब सर्वर पर नहीं है", accountGoneHint: "रैंकिंग में लौटने के लिए नई बनाएँ।",
   "error.offline": "सर्वर से कनेक्शन नहीं है। फिर कोशिश करें।", "error.no-server": "सर्वर अभी उपलब्ध नहीं है।",
   "error.name-taken": "यह उपनाम किसी और का है।", "error.invalid-name": "2 से 16 अक्षर या अंक इस्तेमाल करें।",
+  "error.offensive-name": "यह उपनाम मान्य नहीं है। दूसरा चुनें।",
+  offensiveSeen: "कोई आपत्तिजनक उपनाम दिखा?", report: "शिकायत करें", privacy: "गोपनीयता नीति",
   "error.too-many-requests": "ज़रा रुकिए! थोड़ी देर में फिर कोशिश करें।", "error.unauthorized": "कोड पहचाना नहीं गया।",
   "error.room-not-found": "रूम नहीं मिला। कोड जाँचें।", "error.room-full": "यह रूम पहले से भरा है।",
   "error.other": "कुछ गड़बड़ हो गई। फिर कोशिश करें।",

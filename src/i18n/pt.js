@@ -59,6 +59,8 @@ export default {
   accountGone: "Seu perfil não existe mais no servidor", accountGoneHint: "Crie outro para voltar ao ranking.",
   "error.offline": "Sem conexão com o servidor. Tente de novo.", "error.no-server": "O servidor ainda não está no ar.",
   "error.name-taken": "Esse apelido já tem dono.", "error.invalid-name": "Use de 2 a 16 letras ou números.",
+  "error.offensive-name": "Esse apelido não é permitido. Escolha outro.",
+  offensiveSeen: "Viu um apelido ofensivo?", report: "Avise", privacy: "Política de privacidade",
   "error.too-many-requests": "Calma! Tente de novo daqui a pouco.", "error.unauthorized": "Código não reconhecido.",
   "error.room-not-found": "Sala não encontrada. Confira o código.", "error.room-full": "Essa sala já está cheia.",
   "error.other": "Algo deu errado. Tente de novo.",

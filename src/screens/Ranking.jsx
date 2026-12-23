@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import Choice from "../components/Choice.jsx";
 import { NoServer, SignUp } from "../components/ServerGate.jsx";
 import { t } from "../i18n/index.js";
-import { ApiError, call, errorMessage, hasServer } from "../lib/api.js";
+import { ApiError, CONTACT_EMAIL, call, errorMessage, hasServer } from "../lib/api.js";
 import { signed } from "../lib/messages.js";
 import { account, sync } from "../lib/player.js";
 import { tierOf } from "../lib/progress.js";
@@ -73,6 +73,11 @@ function List({ token }) {
           ))}
           {data.me && !meIsListed && <Row player={data.me} period={period} isMe />}
         </ol>
+      )}
+      {data?.total > 0 && (
+        <p className="hint">
+          {t("offensiveSeen")} <a href={`mailto:${CONTACT_EMAIL}?subject=Velha`}>{t("report")}</a>
+        </p>
       )}
     </>
   );
